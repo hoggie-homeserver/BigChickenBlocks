@@ -119,7 +119,7 @@ public class CustomBlockRenderer implements BlockEntityRenderer<CustomBlockEntit
             }
 
             if (neighbor.canOcclude()
-                    && Block.isFaceFull(neighbor.getOcclusionShape(level, neighborPos), direction.getOpposite())) {
+                    && Block.isFaceFull(neighbor.getOcclusionShape(), direction.getOpposite())) {
                 culledFaces.add(direction);
             }
         }
