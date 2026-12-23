@@ -26,11 +26,11 @@ jobs:
         with:
           java-version: '21'
           distribution: 'microsoft'
-      - name: make gradle wrappers executable
-        run: chmod +x ./gradlew ./BigChickenLibrary/gradlew
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
       - name: build BigChickenLibrary
         working-directory: BigChickenLibrary
-        run: ./gradlew build
+        run: ../gradlew build
       - name: read mod version
         run: |
           MOD_VERSION="$(sed -n 's/^mod_version=//p' gradle.properties)"
