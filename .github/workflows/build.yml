@@ -12,19 +12,43 @@ jobs:
     steps:
       - name: checkout repository
         uses: actions/checkout@v7
+      - name: checkout BigChickenLibrary
+        uses: actions/checkout@v7
+        with:
+          repository: hoggie-homeserver/BigChickenLibrary
+          ref: main
+          path: BigChickenLibrary
+          persist-credentials: false
       - name: validate gradle wrapper
         uses: gradle/actions/wrapper-validation@v5
       - name: setup jdk
         uses: actions/setup-java@v6
         with:
-          java-version: '25'
+          java-version: '21'
           distribution: 'microsoft'
-      - name: make gradle wrapper executable
-        run: chmod +x ./gradlew
-      - name: build
+      - name: make gradle wrappers executable
+        run: chmod +x ./gradlew ./BigChickenLibrary/gradlew
+      - name: build BigChickenLibrary
+        working-directory: BigChickenLibrary
         run: ./gradlew build
+      - name: read mod version
+        run: |
+          MOD_VERSION="$(sed -n 's/^mod_version=//p' gradle.properties)"
+          if [ -z "$MOD_VERSION" ]; then
+            echo "mod_version is missing from gradle.properties" >&2
+            exit 1
+          fi
+          echo "MOD_VERSION=$MOD_VERSION" >> "$GITHUB_ENV"
+      - name: build
+        run: |
+          LIBRARY_JAR="$(find BigChickenLibrary/build/libs -maxdepth 1 -type f -name 'bigchickenlibrary-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' -print -quit)"
+          if [ -z "$LIBRARY_JAR" ]; then
+            echo "BigChickenLibrary build did not produce its runtime jar" >&2
+            exit 1
+          fi
+          ./gradlew build "-PbclLocalJar=$LIBRARY_JAR"
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: Artifacts
+          name: BigChickenBlocks-${{ env.MOD_VERSION }}
           path: build/libs/
